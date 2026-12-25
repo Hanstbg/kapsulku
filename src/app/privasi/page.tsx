@@ -1,0 +1,49 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+
+export const metadata: Metadata = { title: "Kebijakan privasi" };
+
+// Ganti dengan email yang bisa dihubungi pengguna.
+const EMAIL = "tobingbrothers61@gmail.com";
+
+const BAGIAN = [
+  {
+    judul: "Data yang disimpan",
+    isi: "Nama, alamat email, dan foto profil dari akun Google-mu, jawaban Wrapped, serta judul, isi, dan tanggal buka kapsul. KapsulKu tidak pernah menerima kata sandi Google-mu.",
+  },
+  {
+    judul: "Untuk apa data dipakai",
+    isi: "Hanya untuk login, membuat kartu, dan menyimpan kapsulmu. Data tidak dijual dan tidak dipakai untuk iklan.",
+  },
+  {
+    judul: "Siapa yang bisa melihat",
+    isi: "Pengguna lain tidak bisa melihat datamu. Isi kapsul belum dienkripsi khusus, jadi pengelola KapsulKu secara teknis bisa melihatnya. Jangan tulis kata sandi atau data rahasia.",
+  },
+  {
+    judul: "Layanan yang dipakai",
+    isi: "Data disimpan di Supabase, aplikasi berjalan di Vercel, dan login memakai Google. Saat menggambar kartu, emoji dan huruf non-Latin bisa diambil dari layanan pihak ketiga. Cookie hanya dipakai untuk menjaga kamu tetap login.",
+  },
+];
+
+export default function Privasi() {
+  return (
+    <main className="mx-auto max-w-xl space-y-7 px-6 py-10 text-lg leading-relaxed">
+      <Link href="/" className="font-judul text-xl font-extrabold text-hijau">KapsulKu</Link>
+      <h1 className="judul">Kebijakan privasi</h1>
+      <p>Berlaku sejak 25 Desember 2026.</p>
+      {BAGIAN.map((b) => (
+        <section key={b.judul}>
+          <h2 className="mb-1 text-xl font-bold">{b.judul}</h2>
+          <p>{b.isi}</p>
+        </section>
+      ))}
+      <section>
+        <h2 className="mb-1 text-xl font-bold">Menghapus data</h2>
+        <p>
+          Kapsul bisa kamu hapus sendiri kapan saja. Untuk menghapus akun beserta semua datanya, kirim email ke{" "}
+          <a href={`mailto:${EMAIL}`} className="underline underline-offset-4 [overflow-wrap:anywhere]">{EMAIL}</a>.
+        </p>
+      </section>
+    </main>
+  );
+}

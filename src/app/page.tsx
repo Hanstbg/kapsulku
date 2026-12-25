@@ -37,6 +37,7 @@ export default async function Depan({ searchParams }: { searchParams: Promise<{ 
             </p>
           </div>
         )}
+        <a href="/privasi" className="inline-block py-2 underline underline-offset-4">Kebijakan privasi</a>
       </div>
     </main>
   );
