@@ -14,16 +14,21 @@ const tahunWib = (iso: string) => new Date(new Date(iso).getTime() + 7 * 3600_00
 export default async function Rak() {
   const { supabase, nama } = await wajibLogin();
   const tahun = tahunWrapped();
-  const [kapsul, wrapped] = await Promise.all([
-    supabase.from("capsules").select("id, title, open_at").order("open_at"),
+  const [pribadi, bareng, wrapped] = await Promise.all([
+    supabase.from("capsules").select("id, title, open_at"),
+    supabase.from("group_capsules").select("id, title, open_at"),
     supabase.from("wrapped").select("year").eq("year", tahun).maybeSingle(),
   ]);
-  if (kapsul.error || wrapped.error) throw new Error("Gagal memuat rak");
+  if (pribadi.error || bareng.error || wrapped.error) throw new Error("Gagal memuat rak");
   const sekarang = Date.now();
+  const kapsul = [
+    ...pribadi.data.map((k) => ({ ...k, bareng: false })),
+    ...bareng.data.map((k) => ({ ...k, bareng: true })),
+  ].sort((a, b) => new Date(a.open_at).getTime() - new Date(b.open_at).getTime());
 
   // Makin lama waktu bukanya, makin dalam letaknya.
-  const lapisan = new Map<string, typeof kapsul.data>();
-  for (const k of kapsul.data) {
+  const lapisan = new Map<string, typeof kapsul>();
+  for (const k of kapsul) {
     const nama = new Date(k.open_at).getTime() <= sekarang ? "Sudah di permukaan" : `Naik tahun ${tahunWib(k.open_at)}`;
     lapisan.set(nama, [...(lapisan.get(nama) ?? []), k]);
   }
@@ -46,7 +51,7 @@ export default async function Rak() {
         <Ikan className="absolute bottom-28 right-6 w-36 text-white/15" />
 
         <div className="relative mx-auto max-w-xl px-5">
-          {kapsul.data.length === 0 ? (
+          {kapsul.length === 0 ? (
             <div className="space-y-5 pt-6 text-center">
               <div className="mengapung mx-auto w-28"><Botol terbuka className="block w-full" /></div>
               <p className="text-lg">Lautmu masih kosong. Tulis pesan pertama untuk dirimu di masa depan.</p>
@@ -62,12 +67,13 @@ export default async function Rak() {
                       const bisa = new Date(k.open_at).getTime() <= sekarang;
                       return (
                         <li key={k.id} className={i % 2 ? "pt-7" : ""}>
-                          <Link href={`/kapsul/${k.id}`} className="block rounded-xl text-center focus-visible:outline-white">
+                          <Link href={`/${k.bareng ? "bareng" : "kapsul"}/${k.id}`} className="block rounded-xl text-center focus-visible:outline-white">
                             <div className="mengapung mx-auto w-24" style={{ animationDelay: `${-(i * 1.7) % 5}s` }}>
                               <Botol warna={warnaDariId(k.id)} className="block w-full" />
                             </div>
                             <p className="mt-3 font-semibold leading-snug [overflow-wrap:anywhere]">{k.title}</p>
                             <p className="text-[15px] text-white/85">{bisa ? "Bisa dibuka" : <Tanggal iso={k.open_at} />}</p>
+                            {k.bareng && <p className="text-[15px] font-semibold text-kuning">Bareng teman</p>}
                           </Link>
                         </li>
                       );

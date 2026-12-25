@@ -26,10 +26,12 @@ export async function ambilSesi() {
   const { data } = await supabase.auth.getClaims();
   if (!data?.claims) return null;
   const nama = data.claims.user_metadata?.full_name;
+  const email = typeof data.claims.email === "string" ? data.claims.email : "";
   return {
     supabase,
     userId: data.claims.sub,
-    email: typeof data.claims.email === "string" ? data.claims.email : "",
+    email,
+    namaLengkap: (typeof nama === "string" && nama.trim() ? nama.trim() : "Teman").slice(0, 60),
     nama: typeof nama === "string" ? nama.split(" ")[0] : "",
   };
 }

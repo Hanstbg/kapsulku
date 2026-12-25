@@ -2,7 +2,7 @@
 
 Rangkum tahunmu jadi satu kartu untuk story, lalu tulis pesan yang baru bisa dibuka di masa depan.
 
-Isi versi ini: login Google, Wrapped (kartu dan animasi), kapsul teks dan suara dengan tanggal buka, jurnal foto dan mood, grafik mood, arsip per tahun, dan hapus akun.
+Isi versi ini: login Google, Wrapped (kartu dan animasi), kapsul teks dan suara dengan tanggal buka, jurnal foto dan mood, grafik mood, arsip per tahun, kapsul bareng teman, pengingat Google Calendar, enkripsi isi kapsul, dan hapus akun.
 
 Teknologi: Next.js 16 (App Router), Supabase, Tailwind CSS 4, Framer Motion.
 
@@ -14,7 +14,7 @@ Teknologi: Next.js 16 (App Router), Supabase, Tailwind CSS 4, Framer Motion.
 ## 1. Siapkan database
 
 1. Buat project di https://supabase.com/dashboard, region Southeast Asia (Singapore).
-2. Buka SQL Editor, jalankan `supabase/001_tahap1.sql`, lalu `supabase/002_jurnal_suara_arsip.sql`.
+2. Buka SQL Editor, jalankan `supabase/001_tahap1.sql`, `supabase/002_jurnal_suara_arsip.sql`, lalu `supabase/003_bareng_enkripsi.sql`.
 
 File 001 cukup dijalankan sekali. Kalau muncul `relation "wrapped" already exists`, tabelnya sudah ada dan langkah ini selesai.
 
@@ -41,6 +41,7 @@ Selama status aplikasi di Google masih Testing, hanya email yang kamu daftarkan 
 1. Salin `.env.example` menjadi `.env.local`.
 2. Isi `NEXT_PUBLIC_SUPABASE_URL` dan `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` dari pengaturan project Supabase. 
    Isi `SUPABASE_SECRET_KEY` dengan Secret key. Nilai ini rahasia: jangan beri awalan `NEXT_PUBLIC_`.
+   Buat `KAPSUL_KUNCI` dengan perintah di `.env.example`. Simpan cadangannya: kalau hilang, isi kapsul tidak bisa dibuka lagi.
 3. Jalankan:
 
 ```bash
@@ -55,7 +56,7 @@ Untuk mencoba kapsul dengan cepat, pilih tanggal hari ini dan jam beberapa menit
 ## 4. Deploy ke Vercel
 
 1. Unggah folder ini ke repo GitHub, lalu import di https://vercel.com/new.
-2. Isi tiga Environment Variables yang sama dengan `.env.local`, lalu Deploy.
+2. Isi empat Environment Variables yang sama dengan `.env.local`, lalu Deploy.
 3. Di Supabase > Authentication > URL Configuration, ganti Site URL ke alamat Vercel dan tambahkan `https://ALAMAT-KAMU.vercel.app/**` ke Redirect URLs.
 
 ## Keamanan
@@ -65,7 +66,8 @@ Untuk mencoba kapsul dengan cepat, pilih tanggal hari ini dan jam beberapa menit
 - `open_at` tidak bisa diubah setelah kapsul dibuat.
 - Rekaman suara mengikuti aturan yang sama lewat policy Storage. Foto dan rekaman ada di bucket privat.
 - Secret key hanya dipakai di server, untuk menghapus akun dan rekaman yang masih terkunci.
-- Pemilik project Supabase masih bisa membaca isi kapsul lewat dashboard, karena enkripsi belum ada.
+- Isi dan rekaman kapsul dienkripsi (AES-256-GCM) dengan kunci yang hanya ada di environment server. Jurnal, foto, dan kapsul lama belum dienkripsi.
+- Isi kapsul bareng hanya terbaca anggota, dan hanya setelah `open_at`.
 
 ## Sebelum menyimpan kapsul sungguhan
 

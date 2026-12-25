@@ -1,10 +1,12 @@
 "use server";
 
-import { headers } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { buatAdmin } from "@/lib/supabase/admin";
 import { BUCKET, simpanBerkas } from "@/lib/berkas";
+import { enkripsiSiap, enkripsiTeks } from "@/lib/enkripsi";
+import { TOKEN_UNDANGAN } from "@/lib/uuid";
 import { tanggalValid } from "@/lib/jurnal";
 import { buatSupabase, wajibLogin } from "@/lib/supabase/server";
 import { PERTANYAAN, tahunValid } from "@/lib/wrapped";
@@ -17,8 +19,13 @@ function pesanGalat(kode: string | undefined, bawaan: string) {
   return bawaan;
 }
 
-export async function masukGoogle() {
+export async function masukGoogle(form: FormData) {
   const h = await headers();
+  // Diingat supaya setelah login pengguna kembali ke undangannya.
+  const undangan = String(form.get("undangan") ?? "");
+  const toko = await cookies();
+  if (TOKEN_UNDANGAN.test(undangan)) toko.set("undangan", undangan, { httpOnly: true, sameSite: "lax", maxAge: 600, path: "/" });
+  else toko.delete("undangan");
   const host = h.get("x-forwarded-host") ?? h.get("host");
   const proto = h.get("x-forwarded-proto")?.split(",")[0] ?? "http";
   const supabase = await buatSupabase();
@@ -74,6 +81,8 @@ export async function kunciKapsul(_: Hasil, form: FormData): Promise<Hasil> {
   if (Number.isNaN(buka.getTime()) || buka.getTime() <= Date.now())
     return { galat: "Pilih waktu buka yang belum lewat." };
 
+  if (!enkripsiSiap()) return { galat: "Kunci enkripsi belum dipasang di server. Hubungi pengelola KapsulKu." };
+
   let suaraPath: string | null = null;
   if (adaSuara) {
     const simpan = await simpanBerkas(supabase, "suara", userId, suara);
@@ -84,7 +93,7 @@ export async function kunciKapsul(_: Hasil, form: FormData): Promise<Hasil> {
   // Satu transaksi di database. Isi pesan tidak pernah dikirim balik.
   const { data: id, error } = await supabase.rpc("create_capsule", {
     p_title: judul,
-    p_message: pesan,
+    p_message: enkripsiTeks(pesan, userId),
     p_open_at: buka.toISOString(),
     ...(suaraPath ? { p_audio_path: suaraPath } : {}),
   });

@@ -17,7 +17,7 @@ const BAGIAN = [
   },
   {
     judul: "Siapa yang bisa melihat",
-    isi: "Pengguna lain tidak bisa melihat datamu. Jurnal dan isi kapsul belum dienkripsi khusus, jadi pengelola KapsulKu secara teknis bisa melihatnya. Jangan tulis kata sandi atau data rahasia.",
+    isi: "Pengguna lain tidak bisa melihat datamu, kecuali nama dan pesanmu di kapsul bareng, yang terlihat oleh anggotanya. Isi dan rekaman kapsul disimpan terenkripsi, tapi pengelola KapsulKu memegang kuncinya, jadi secara teknis masih bisa membukanya. Jurnal, foto, Wrapped, dan kapsul yang dibuat sebelum 26 Desember 2026 belum dienkripsi. Jangan tulis kata sandi atau data rahasia.",
   },
   {
     judul: "Layanan yang dipakai",

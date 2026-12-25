@@ -14,15 +14,18 @@ export default async function ArsipTahun({ params }: { params: Promise<{ tahun: 
   const tahun = tahunValid((await params).tahun);
   if (!tahun) notFound();
 
-  const [w, k, j] = await Promise.all([
+  const [w, k, g, j] = await Promise.all([
     supabase.from("wrapped").select("year").eq("year", tahun).maybeSingle(),
     supabase.from("capsules").select("id, title, open_at")
+      .gte("created_at", `${tahun}-01-01T00:00:00+07:00`).lt("created_at", `${tahun + 1}-01-01T00:00:00+07:00`)
+      .order("created_at"),
+    supabase.from("group_capsules").select("id, title, open_at")
       .gte("created_at", `${tahun}-01-01T00:00:00+07:00`).lt("created_at", `${tahun + 1}-01-01T00:00:00+07:00`)
       .order("created_at"),
     supabase.from("journal_entries").select("entry_date, mood")
       .gte("entry_date", `${tahun}-01-01`).lte("entry_date", `${tahun}-12-31`).order("entry_date").limit(1000),
   ]);
-  if (w.error || k.error || j.error) throw new Error("Gagal memuat arsip");
+  if (w.error || k.error || g.error || j.error) throw new Error("Gagal memuat arsip");
 
   const perBulan = new Map<string, number[]>();
   for (const c of j.data) {
@@ -30,6 +33,10 @@ export default async function ArsipTahun({ params }: { params: Promise<{ tahun: 
     perBulan.set(b, [...(perBulan.get(b) ?? []), c.mood]);
   }
   const sekarang = Date.now();
+  const kapsul = [
+    ...k.data.map((c) => ({ ...c, alamat: `/kapsul/${c.id}` })),
+    ...g.data.map((c) => ({ ...c, alamat: `/bareng/${c.id}` })),
+  ];
 
   return (
     <div className="space-y-9 pt-2">
@@ -69,11 +76,11 @@ export default async function ArsipTahun({ params }: { params: Promise<{ tahun: 
 
       <section className="space-y-3">
         <h2 className="text-xl font-bold">Kapsul yang ditulis</h2>
-        {k.data.length === 0 ? <p>Tidak ada kapsul di tahun ini.</p> : (
+        {kapsul.length === 0 ? <p>Tidak ada kapsul di tahun ini.</p> : (
           <ul className="divide-y-2 divide-tinta/15">
-            {k.data.map((c) => (
+            {kapsul.map((c) => (
               <li key={c.id}>
-                <Link href={`/kapsul/${c.id}`} className="block py-3">
+                <Link href={c.alamat} className="block py-3">
                   <span className="block text-lg font-semibold [overflow-wrap:anywhere]">{c.title}</span>
                   <span className="text-tinta/75">
                     {new Date(c.open_at).getTime() <= sekarang ? "Bisa dibuka sejak " : "Terkunci sampai "}<Tanggal iso={c.open_at} />
