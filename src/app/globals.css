@@ -1,0 +1,32 @@
+@import "tailwindcss";
+
+@theme {
+  --color-tinta: #10281f;
+  --color-hijau: #12634a;
+  --color-hijau-gelap: #0b4836;
+  --color-embun: #e3eee8;
+  --color-kuning: #ffc93c;
+  --color-merah: #b3261e;
+  --font-judul: "Anybody Variable", system-ui, sans-serif;
+  --font-sans: "Instrument Sans Variable", system-ui, sans-serif;
+}
+
+@layer base {
+  body { @apply bg-embun text-tinta antialiased; }
+  h1, h2 { font-family: var(--font-judul); font-stretch: 115%; text-wrap: balance; }
+  button { cursor: pointer; }
+  :focus-visible { outline: 3px solid var(--color-tinta); outline-offset: 3px; }
+}
+
+@layer components {
+  .tombol {
+    @apply inline-flex min-h-13 items-center justify-center gap-3 rounded-lg bg-hijau px-6 text-center text-lg font-semibold text-white hover:bg-hijau-gelap disabled:opacity-60;
+  }
+  .tombol-polos {
+    @apply inline-flex min-h-13 items-center justify-center rounded-lg border-2 border-hijau px-6 text-center text-lg font-semibold text-hijau hover:bg-white disabled:opacity-60;
+  }
+  .isian {
+    @apply w-full rounded-lg border-2 border-tinta/25 bg-white px-4 py-3 text-lg placeholder:text-tinta/55 focus:border-hijau focus:outline-none;
+  }
+  .judul { @apply text-3xl font-extrabold leading-tight; }
+}
