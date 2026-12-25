@@ -6,7 +6,7 @@ import { WARNA_KARTU, type Warna } from "@/lib/wrapped";
 type Gambar = { url: string; file: File };
 
 export function KartuHasil({ tahun, alt }: { tahun: number; alt: string }) {
-  const [warna, setWarna] = useState<Warna>("hijau");
+  const [warna, setWarna] = useState<Warna>("siang");
   const [gambar, setGambar] = useState<Gambar | null>(null);
   const [galat, setGalat] = useState("");
   const [percobaan, setPercobaan] = useState(0);
@@ -52,7 +52,7 @@ export function KartuHasil({ tahun, alt }: { tahun: number; alt: string }) {
 
   return (
     <div className="space-y-5">
-      <div className="mx-auto flex aspect-[9/16] w-full max-w-72 items-center justify-center overflow-hidden rounded-lg bg-white text-center">
+      <div className="mx-auto flex aspect-[9/16] w-full max-w-72 items-center justify-center overflow-hidden rounded-2xl bg-white text-center">
         {gambar ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={gambar.url} alt={alt} className="h-full w-full" />
@@ -62,13 +62,13 @@ export function KartuHasil({ tahun, alt }: { tahun: number; alt: string }) {
       </div>
 
       <fieldset className="flex justify-center gap-5">
-        <legend className="sr-only">Warna kartu</legend>
+        <legend className="sr-only">Suasana kartu</legend>
         {(Object.keys(WARNA_KARTU) as Warna[]).map((w) => (
           <label key={w} className="flex cursor-pointer flex-col items-center gap-1 text-[15px]">
             <input type="radio" name="warna" value={w} checked={warna === w} onChange={() => muatUlang(w)} className="peer sr-only" />
             <span
-              className="size-11 rounded-full border-4 border-embun outline-2 outline-transparent peer-checked:outline-tinta peer-focus-visible:outline-4 peer-focus-visible:outline-tinta"
-              style={{ background: WARNA_KARTU[w].dasar }}
+              className="size-11 rounded-full border-4 border-buih outline-2 outline-transparent peer-checked:outline-tinta peer-focus-visible:outline-4 peer-focus-visible:outline-tinta"
+              style={{ background: `linear-gradient(${WARNA_KARTU[w].langit} 45%, ${WARNA_KARTU[w].air[1]} 45%)` }}
             />
             {WARNA_KARTU[w].nama}
           </label>

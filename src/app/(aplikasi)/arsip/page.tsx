@@ -32,7 +32,7 @@ export default async function Arsip() {
       <ul className="divide-y-2 divide-tinta/15 border-y-2 border-tinta/15">
         {tahun.map((t) => (
           <li key={t}>
-            <Link href={`/arsip/${t}`} className="block py-4 font-judul text-6xl font-black tracking-tight text-hijau hover:text-hijau-gelap">{t}</Link>
+            <Link href={`/arsip/${t}`} className="block py-4 font-judul text-6xl font-black tracking-tight text-biru hover:text-biru-gelap">{t}</Link>
           </li>
         ))}
       </ul>

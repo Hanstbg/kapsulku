@@ -55,7 +55,7 @@ export function FormKapsul() {
           id="judul" name="judul" required maxLength={100} value={judul} onChange={(e) => setJudul(e.target.value)}
           placeholder="Buat aku yang sudah lulus" className="isian" aria-describedby="ket-judul"
         />
-        <p id="ket-judul" className="mt-1.5 text-[15px] text-tinta/75">Judul tetap terlihat di rak selama kapsul terkunci.</p>
+        <p id="ket-judul" className="mt-1.5 text-[15px] text-tinta/75">Judul tetap terlihat selama kapsul terkunci.</p>
       </div>
 
       <div>
@@ -81,7 +81,7 @@ export function FormKapsul() {
           {PILIHAN.map((p) => (
             <button
               key={p.bulan} type="button" onClick={() => setTanggal(tambahBulan(p.bulan))}
-              className="min-h-11 rounded-lg border-2 border-tinta/25 bg-white px-4 hover:border-hijau"
+              className="min-h-11 rounded-full border-2 border-biru/35 bg-white px-4 hover:border-biru"
             >
               {p.label}
             </button>

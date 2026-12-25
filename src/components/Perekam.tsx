@@ -86,7 +86,7 @@ export function Perekam({ saatBerubah, saatMerekam }: {
         </button>
       )}
       {status === "ada" && (
-        <div className="rounded-lg border-2 border-tinta/25 bg-white p-3">
+        <div className="rounded-2xl border-2 border-tinta/25 bg-white p-3">
           <audio controls src={url} className="w-full" aria-label="Rekaman suaramu" />
           <div className="mt-1 flex items-center justify-between px-1">
             <span className="text-tinta/75">Durasi {waktu(detik)}</span>

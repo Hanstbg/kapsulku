@@ -12,10 +12,10 @@ export function Wajah({ mood, className }: { mood: number; className?: string })
   const m = MOOD[mood - 1];
   return (
     <svg viewBox="0 0 40 40" className={className} aria-hidden="true">
-      <circle cx="20" cy="20" r="18.5" fill={m.warna} stroke="#10281F" strokeWidth="2" />
-      <circle cx="14" cy="16" r="2.2" fill="#10281F" />
-      <circle cx="26" cy="16" r="2.2" fill="#10281F" />
-      <path d={MULUT[mood - 1]} fill={mood === 5 ? "#10281F" : "none"} stroke="#10281F" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+      <circle cx="20" cy="20" r="18.5" fill={m.warna} stroke="#0A2342" strokeWidth="2" />
+      <circle cx="14" cy="16" r="2.2" fill="#0A2342" />
+      <circle cx="26" cy="16" r="2.2" fill="#0A2342" />
+      <path d={MULUT[mood - 1]} fill={mood === 5 ? "#0A2342" : "none"} stroke="#0A2342" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
 }

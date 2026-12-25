@@ -40,7 +40,7 @@ export default async function Jurnal({ searchParams }: { searchParams: Promise<{
 
       {data.length > 0 ? (
         <>
-          <section className="rounded-lg bg-white p-4">
+          <section className="rounded-2xl bg-white p-4">
             <h2 className="mb-3 text-lg font-bold">
               Rata-rata mood: {namaMood(rataRata(titik.map((p) => p.rata)))}
             </h2>

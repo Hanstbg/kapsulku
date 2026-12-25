@@ -36,19 +36,19 @@ export function GrafikMood({ bulan, titik }: { bulan: string; titik: TitikMood[]
       >
         {MOOD.map((m) => (
           <g key={m.nilai}>
-            <line x1={KIRI} x2={L - KANAN} y1={y(m.nilai)} y2={y(m.nilai)} stroke="#10281F" strokeOpacity=".12" />
-            <text x="0" y={y(m.nilai) + 4} fontSize="12" fill="#10281F" fillOpacity=".8">{m.nama}</text>
+            <line x1={KIRI} x2={L - KANAN} y1={y(m.nilai)} y2={y(m.nilai)} stroke="#0A2342" strokeOpacity=".12" />
+            <text x="0" y={y(m.nilai) + 4} fontSize="12" fill="#0A2342" fillOpacity=".8">{m.nama}</text>
           </g>
         ))}
         {[1, 8, 15, 22, jumlahHari].map((h) => (
-          <text key={h} x={x(`${bulan}-${String(h).padStart(2, "0")}`)} y={T - 6} fontSize="12" textAnchor="middle" fill="#10281F" fillOpacity=".8">{h}</text>
+          <text key={h} x={x(`${bulan}-${String(h).padStart(2, "0")}`)} y={T - 6} fontSize="12" textAnchor="middle" fill="#0A2342" fillOpacity=".8">{h}</text>
         ))}
-        {aktif && <line x1={x(aktif.tanggal)} x2={x(aktif.tanggal)} y1={ATAS} y2={T - BAWAH} stroke="#10281F" strokeOpacity=".4" />}
-        <polyline points={titik.map((p) => `${x(p.tanggal)},${y(p.rata)}`).join(" ")} fill="none" stroke="#12634A" strokeWidth="2" strokeLinejoin="round" />
+        {aktif && <line x1={x(aktif.tanggal)} x2={x(aktif.tanggal)} y1={ATAS} y2={T - BAWAH} stroke="#0A2342" strokeOpacity=".4" />}
+        <polyline points={titik.map((p) => `${x(p.tanggal)},${y(p.rata)}`).join(" ")} fill="none" stroke="#0B5FB5" strokeWidth="2" strokeLinejoin="round" />
         {titik.map((p, i) => (
           <circle
             key={p.tanggal} cx={x(p.tanggal)} cy={y(p.rata)} r={i === pilih ? 6.5 : 4.5}
-            fill={MOOD[Math.round(p.rata) - 1].warna} stroke="#10281F" strokeWidth="1.5"
+            fill={MOOD[Math.round(p.rata) - 1].warna} stroke="#0A2342" strokeWidth="1.5"
           />
         ))}
       </svg>

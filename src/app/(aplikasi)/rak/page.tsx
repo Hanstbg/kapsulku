@@ -1,12 +1,15 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Kaleng } from "@/components/Kaleng";
-import { warnaDariId } from "@/lib/warna";
+import { Botol } from "@/components/Botol";
+import { Gelembung, Ikan, Ombak } from "@/components/Laut";
 import { Tanggal } from "@/components/Waktu";
 import { wajibLogin } from "@/lib/supabase/server";
+import { warnaDariId } from "@/lib/warna";
 import { tahunWrapped } from "@/lib/wrapped";
 
-export const metadata: Metadata = { title: "Rak kapsul" };
+export const metadata: Metadata = { title: "Laut kapsul" };
+
+const tahunWib = (iso: string) => new Date(new Date(iso).getTime() + 7 * 3600_000).getUTCFullYear();
 
 export default async function Rak() {
   const { supabase, nama } = await wajibLogin();
@@ -18,43 +21,64 @@ export default async function Rak() {
   if (kapsul.error || wrapped.error) throw new Error("Gagal memuat rak");
   const sekarang = Date.now();
 
-  return (
-    <div className="space-y-8 pt-2">
-      <h1 className="judul">{nama ? `Rak kapsul ${nama}` : "Rak kapsul"}</h1>
+  // Makin lama waktu bukanya, makin dalam letaknya.
+  const lapisan = new Map<string, typeof kapsul.data>();
+  for (const k of kapsul.data) {
+    const nama = new Date(k.open_at).getTime() <= sekarang ? "Sudah di permukaan" : `Naik tahun ${tahunWib(k.open_at)}`;
+    lapisan.set(nama, [...(lapisan.get(nama) ?? []), k]);
+  }
 
+  return (
+    <div className="pt-2">
+      <h1 className="judul">{nama ? `Laut kapsul ${nama}` : "Laut kapsul"}</h1>
       <Link
         href={wrapped.data ? `/wrapped/${tahun}` : "/wrapped"}
-        className="flex items-center justify-between gap-4 rounded-lg bg-kuning px-5 py-4 text-lg font-semibold"
+        className="tombol-kuning mt-6 w-full"
       >
-        {wrapped.data ? `Lihat kartu Wrapped ${tahun}` : `Isi Wrapped ${tahun}, cuma empat pertanyaan`}
+        {wrapped.data ? `Lihat Wrapped ${tahun}` : `Isi Wrapped ${tahun}`}
       </Link>
 
-      {kapsul.data.length === 0 ? (
-        <div className="space-y-4 text-center">
-          <Kaleng terbuka className="mx-auto mt-16 w-44" />
-          <p className="text-lg">Rakmu masih kosong. Tulis pesan pertama untuk dirimu di masa depan.</p>
-          <Link href="/kapsul/baru" className="tombol">Tulis kapsul</Link>
+      <div className="relative left-1/2 -mb-32 mt-20 min-h-[calc(100dvh-17rem)] w-dvw -translate-x-1/2 bg-gradient-to-b from-[#1670c4] via-biru-gelap via-45% to-dalam pb-40 text-white">
+        <Ombak className="absolute inset-x-0 -top-14 h-10 text-[#3d9be0]" gerak="ombak-lambat" />
+        <div className="absolute inset-x-0 -top-5 h-5 bg-[#3d9be0]" />
+        <Ombak className="absolute inset-x-0 -top-9 h-10 text-[#1670c4]" />
+        <Gelembung jumlah={30} />
+        <Ikan className="absolute bottom-28 right-6 w-36 text-white/15" />
+
+        <div className="relative mx-auto max-w-xl px-5">
+          {kapsul.data.length === 0 ? (
+            <div className="space-y-5 pt-6 text-center">
+              <div className="mengapung mx-auto w-28"><Botol terbuka className="block w-full" /></div>
+              <p className="text-lg">Lautmu masih kosong. Tulis pesan pertama untuk dirimu di masa depan.</p>
+              <Link href="/kapsul/baru" className="tombol-kuning focus-visible:outline-white">Tulis kapsul</Link>
+            </div>
+          ) : (
+            <div className="space-y-12 pt-6">
+              {[...lapisan].map(([judul, isi]) => (
+                <section key={judul}>
+                  <h2 className="mb-5 text-xl font-extrabold">{judul}</h2>
+                  <ul className="grid grid-cols-2 gap-x-5 gap-y-9">
+                    {isi.map((k, i) => {
+                      const bisa = new Date(k.open_at).getTime() <= sekarang;
+                      return (
+                        <li key={k.id} className={i % 2 ? "pt-7" : ""}>
+                          <Link href={`/kapsul/${k.id}`} className="block rounded-xl text-center focus-visible:outline-white">
+                            <div className="mengapung mx-auto w-24" style={{ animationDelay: `${-(i * 1.7) % 5}s` }}>
+                              <Botol warna={warnaDariId(k.id)} className="block w-full" />
+                            </div>
+                            <p className="mt-3 font-semibold leading-snug [overflow-wrap:anywhere]">{k.title}</p>
+                            <p className="text-[15px] text-white/85">{bisa ? "Bisa dibuka" : <Tanggal iso={k.open_at} />}</p>
+                          </Link>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </section>
+              ))}
+            </div>
+          )}
         </div>
-      ) : (
-        <ul className="grid grid-cols-2 gap-x-0 gap-y-7">
-          {kapsul.data.map((k) => {
-            const bisaDibuka = new Date(k.open_at).getTime() <= sekarang;
-            return (
-              <li key={k.id}>
-                <Link href={`/kapsul/${k.id}`} className="block h-full">
-                  <div className="border-b-8 border-tinta/80 px-6">
-                    <Kaleng warna={warnaDariId(k.id)} label={bisaDibuka ? "Bisa dibuka" : undefined} className="-mb-2.5 w-full" />
-                  </div>
-                  <p className="mt-3 px-2 font-semibold leading-snug [overflow-wrap:anywhere]">{k.title}</p>
-                  <p className="px-2 text-[15px] text-tinta/75">
-                    {bisaDibuka ? "Sejak " : "Terkunci sampai "}<Tanggal iso={k.open_at} />
-                  </p>
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
-      )}
+      </div>
     </div>
   );
 }

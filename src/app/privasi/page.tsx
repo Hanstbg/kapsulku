@@ -28,7 +28,7 @@ const BAGIAN = [
 export default function Privasi() {
   return (
     <main className="mx-auto max-w-xl space-y-7 px-6 py-10 text-lg leading-relaxed">
-      <Link href="/" className="font-judul text-xl font-extrabold text-hijau">KapsulKu</Link>
+      <Link href="/" className="font-judul text-xl font-extrabold text-biru">KapsulKu</Link>
       <h1 className="judul">Kebijakan privasi</h1>
       <p>Berlaku sejak 25 Desember 2026.</p>
       {BAGIAN.map((b) => (

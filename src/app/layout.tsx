@@ -4,11 +4,12 @@ import "@fontsource-variable/instrument-sans/wght.css";
 import "./globals.css";
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://kapsulku.vercel.app"),
   title: { default: "KapsulKu", template: "%s | KapsulKu" },
   description: "Rangkum tahunmu, lalu tulis pesan yang baru bisa dibuka di masa depan.",
 };
 
-export const viewport: Viewport = { themeColor: "#e3eee8", width: "device-width", initialScale: 1 };
+export const viewport: Viewport = { themeColor: "#cbeafa", width: "device-width", initialScale: 1 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

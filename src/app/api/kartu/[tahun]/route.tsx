@@ -5,6 +5,7 @@ import type { NextRequest } from "next/server";
 import { ambilSesi } from "@/lib/supabase/server";
 import { PERTANYAAN, WARNA_KARTU, bacaJawaban, tahunValid, type Jawaban, type Warna } from "@/lib/wrapped";
 import { bintik } from "@/lib/bintik";
+import { jalurOmbak } from "@/lib/ombak";
 
 export const runtime = "nodejs";
 
@@ -22,12 +23,22 @@ export async function GET(request: NextRequest, ctx: { params: Promise<{ tahun: 
 
   const jawaban = bacaJawaban(data.answers);
   const pilihan = request.nextUrl.searchParams.get("warna") as Warna;
-  const w = Object.hasOwn(WARNA_KARTU, pilihan) ? WARNA_KARTU[pilihan] : WARNA_KARTU.hijau;
+  const w = Object.hasOwn(WARNA_KARTU, pilihan) ? WARNA_KARTU[pilihan] : WARNA_KARTU.siang;
 
-  const lingkaran = bintik(260, 1080, 1920, 7)
-    .map((b) => `<circle cx="${b.x}" cy="${b.y}" r="${b.r * 2.4}"/>`)
-    .join("");
-  const latar = `<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1920"><g fill="${w.bintik}" opacity=".3">${lingkaran}</g></svg>`;
+  // Angka tahun berada di antara dua lapis ombak, jadi tampak mengapung.
+  const svg = (isi: string) =>
+    `data:image/svg+xml;base64,${Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1920">${isi}</svg>`).toString("base64")}`;
+  const bintang = pilihan === "malam"
+    ? bintik(40, 1080, 400, 9).map((b) => `<circle cx="${b.x}" cy="${b.y}" r="${b.r}" fill="#fff" opacity=".8"/>`).join("")
+    : "";
+  const belakang = svg(`${bintang}<path d="${jalurOmbak({ lebar: 1400, periode: 540, tinggi: 26, y: 420, dasar: 700, geser: 120 })}" fill="${w.air[0]}"/>`);
+  const gelembung = bintik(46, 1080, 1300, 7)
+    .map((b) => `<circle cx="${b.x}" cy="${b.y + 600}" r="${b.r * 5}"/>`).join("");
+  const depan = svg(
+    `<defs><linearGradient id="a" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${w.air[1]}"/><stop offset="1" stop-color="${w.air[2]}"/></linearGradient></defs>` +
+    `<path d="${jalurOmbak({ lebar: 1400, periode: 640, tinggi: 24, y: 468, dasar: 1920 })}" fill="url(#a)"/>` +
+    `<g fill="none" stroke="#fff" stroke-width="3" opacity=".2">${gelembung}</g>`,
+  );
 
   const [judul, judulExt, teks, teksExt, tebal, tebalExt] = await Promise.all([
     font("anybody-latin-900-normal.woff"),
@@ -46,29 +57,27 @@ export async function GET(request: NextRequest, ctx: { params: Promise<{ tahun: 
       <div
         style={{
           width: 1080, height: 1920, display: "flex", flexDirection: "column",
-          background: w.dasar, color: w.teks, padding: "150px 84px 130px",
+          background: w.langit, color: "#fff", padding: "150px 84px 130px",
           fontFamily: "Teks", position: "relative",
         }}
       >
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          alt="" width={1080} height={1920}
-          src={`data:image/svg+xml;base64,${Buffer.from(latar).toString("base64")}`}
-          style={{ position: "absolute", top: 0, left: 0 }}
-        />
-        <div style={{ display: "flex", fontSize: 50, fontWeight: 600 }}>
+        <img alt="" width={1080} height={1920} src={belakang} style={{ position: "absolute", top: 0, left: 0 }} />
+        <div style={{ display: "flex", fontSize: 50, fontWeight: 600, color: w.angka }}>
           {sesi.nama ? `Tahunnya ${sesi.nama}` : "Tahunku"}
         </div>
-        <div style={{ display: "flex", fontFamily: "Judul", fontSize: 350, lineHeight: 1, letterSpacing: -14, marginLeft: -12 }}>
+        <div style={{ display: "flex", fontFamily: "Judul", fontSize: 350, lineHeight: 1, letterSpacing: -14, marginLeft: -12, color: w.angka }}>
           {String(tahun)}
         </div>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img alt="" width={1080} height={1920} src={depan} style={{ position: "absolute", top: 0, left: 0 }} />
         <div style={{ display: "flex", flexDirection: "column", flexGrow: 1, justifyContent: "space-around" }}>
           {PERTANYAAN.map((p) => (
             <div key={p.kunci} style={{ display: "flex", flexDirection: "column", alignItems: "flex-start" }}>
               <div
                 style={{
-                  display: "flex", background: w.aksen, color: "#10281F", fontSize: 32,
-                  fontWeight: 600, padding: "6px 18px", borderRadius: 6, marginBottom: 16,
+                  display: "flex", background: "#FFD24A", color: "#0A2342", fontSize: 32,
+                  fontWeight: 600, padding: "6px 22px", borderRadius: 40, marginBottom: 16,
                 }}
               >
                 {p.label}

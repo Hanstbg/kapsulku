@@ -79,7 +79,7 @@ export function FormJurnal() {
         {foto ? (
           <div className="space-y-2">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={foto.url} alt="Foto yang dipilih" className="max-h-80 rounded-lg" />
+            <img src={foto.url} alt="Foto yang dipilih" className="max-h-80 rounded-2xl" />
             <button type="button" onClick={() => setFoto(null)} className="min-h-11 underline underline-offset-4">Hapus foto</button>
           </div>
         ) : (

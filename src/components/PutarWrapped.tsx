@@ -4,14 +4,10 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { motion, useReducedMotion } from "framer-motion";
-import { Kaleng } from "@/components/Kaleng";
-import { bintik } from "@/lib/bintik";
-import { PERTANYAAN, WARNA_KARTU, type Jawaban } from "@/lib/wrapped";
+import { Botol } from "@/components/Botol";
+import { Gelembung, Ikan, Ombak } from "@/components/Laut";
+import { PERTANYAAN, type Jawaban } from "@/lib/wrapped";
 
-const BINTIK = bintik(130, 400, 800, 7);
-const URUTAN_WARNA = [
-  WARNA_KARTU.hijau, WARNA_KARTU.jambu, WARNA_KARTU.biru, WARNA_KARTU.hijau, WARNA_KARTU.jambu, WARNA_KARTU.biru,
-];
 const TERAKHIR = PERTANYAAN.length + 1;
 
 function ukuranTeks(panjang: number) {
@@ -49,10 +45,9 @@ export function PutarWrapped({ tahun, nama, jawaban }: { tahun: number; nama: st
   const [slide, setSlide] = useState(0);
   const [jeda, setJeda] = useState(false);
   const [ditahan, setDitahan] = useState(false);
-  const [kalengTerbuka, setKalengTerbuka] = useState(false);
+  const [botolTerbuka, setBotolTerbuka] = useState(false);
   const mulaiTahan = useRef(0);
 
-  const w = URUTAN_WARNA[slide];
   const tanya = slide > 0 && slide < TERAKHIR ? PERTANYAAN[slide - 1] : null;
   const teks = tanya ? jawaban[tanya.kunci] : "";
   const durasi = 3800 + teks.length * 55;
@@ -62,7 +57,7 @@ export function PutarWrapped({ tahun, nama, jawaban }: { tahun: number; nama: st
   const mundur = () => setSlide((s) => Math.max(s - 1, 0));
 
   useEffect(() => {
-    const id = setTimeout(() => setKalengTerbuka(slide === 0), slide === 0 ? 900 : 0);
+    const id = setTimeout(() => setBotolTerbuka(slide === 0), slide === 0 ? 900 : 0);
     return () => clearTimeout(id);
   }, [slide]);
 
@@ -91,14 +86,26 @@ export function PutarWrapped({ tahun, nama, jawaban }: { tahun: number; nama: st
 
   return (
     <div
-      className="fixed inset-0 z-50 select-none overflow-hidden transition-colors duration-500"
-      style={{ background: w.dasar, color: w.teks }}
+      className={`fixed inset-0 z-50 select-none overflow-hidden bg-dalam transition-colors duration-500 ${slide === 0 ? "text-tinta" : "text-white"}`}
     >
-      <svg aria-hidden="true" viewBox="0 0 400 800" preserveAspectRatio="xMidYMid slice" className="absolute inset-0 h-full w-full">
-        <g fill={w.bintik} opacity=".3">
-          {BINTIK.map((b, i) => <circle key={i} cx={b.x} cy={b.y} r={b.r} />)}
-        </g>
-      </svg>
+      {/* Satu kolom laut setinggi semua slide. Pindah slide berarti menyelam lebih dalam. */}
+      <motion.div
+        aria-hidden="true" className="absolute inset-x-0 top-0"
+        style={{ height: `${(TERAKHIR + 1) * 100}%` }}
+        initial={false} animate={{ y: `${(-slide * 100) / (TERAKHIR + 1)}%` }}
+        transition={{ duration: diam ? 0 : 1.1, ease: [0.5, 0, 0.2, 1] }}
+      >
+        <div className="absolute inset-x-0 top-0 h-1/6 bg-gradient-to-b from-[#ffe9b8] to-langit to-60%" />
+        <div className="absolute inset-x-0 bottom-0 top-[11.2%] bg-gradient-to-b from-[#3d9be0] via-biru via-[9%] to-dalam to-[82%]">
+          <Ombak className="absolute inset-x-0 -top-9 h-10 text-[#3d9be0]" gerak="ombak-lambat" />
+        </div>
+        {[1, 2, 3, 4, 5].map((n) => (
+          <div key={n} className="absolute inset-x-0" style={{ top: `${(n * 100) / 6}%`, height: `${100 / 6}%` }}><Gelembung jumlah={18} benih={n * 13} /></div>
+        ))}
+        <Ikan className="absolute right-[6%] top-[36.5%] w-44 text-white/20" />
+        <Ikan className="absolute left-[6%] top-[63%] w-32 -scale-x-100 text-white/15" />
+        <svg viewBox="0 0 400 90" preserveAspectRatio="none" className="absolute inset-x-0 bottom-0 h-[2%] w-full"><path d="M0 40Q90 0 200 34T400 22V90H0Z" fill="#D8B878" /></svg>
+      </motion.div>
 
       <div className="relative mx-auto flex h-full max-w-xl flex-col px-6 pb-[max(2rem,env(safe-area-inset-bottom))] pt-[max(1rem,env(safe-area-inset-top))]">
         <div className="flex gap-1.5" aria-hidden="true">
@@ -129,26 +136,25 @@ export function PutarWrapped({ tahun, nama, jawaban }: { tahun: number; nama: st
 
         <div key={slide} aria-live="polite" className="flex min-h-0 flex-1 flex-col justify-center">
           {slide === 0 && (
-            <>
-              <Kaleng terbuka={kalengTerbuka} warna={2} className="mx-auto mb-6 mt-14 w-52" />
-              <p className="text-2xl font-semibold">{nama ? `Tahunnya ${nama}` : "Tahunku"}</p>
-              <motion.h1
-                className="text-[clamp(5.5rem,27vw,10rem)] font-black leading-none tracking-tighter"
-                initial={diam ? false : { scale: 0.5, opacity: 0 }}
-                animate={{ scale: 1, opacity: 1 }}
-                transition={{ type: "spring", stiffness: 180, damping: 14, delay: 0.3 }}
-                style={{ transformOrigin: "left bottom" }}
-              >
-                {tahun}
-              </motion.h1>
-            </>
+            <div className="relative h-full">
+              <div className="absolute inset-x-0 bottom-[calc(38%+4.5rem)] md:text-center">
+                <p className="text-2xl font-semibold">{nama ? `Tahunnya ${nama}` : "Tahunku"}</p>
+                <motion.h1
+                  className="text-[clamp(5.5rem,27vw,10rem)] font-black leading-none tracking-tighter"
+                  initial={diam ? false : { y: 60, opacity: 0 }} animate={{ y: 0, opacity: 1 }}
+                  transition={{ type: "spring", stiffness: 160, damping: 14, delay: 0.25 }}
+                >
+                  {tahun}
+                </motion.h1>
+              </div>
+              <div className="absolute left-1/2 top-[56%] -ml-16 w-32"><div className="mengapung"><Botol terbuka={botolTerbuka} className="block w-full" /></div></div>
+            </div>
           )}
 
           {tanya && (
             <>
               <motion.p
-                className="mb-6 self-start rounded-md px-4 py-1.5 text-xl font-semibold text-tinta"
-                style={{ background: w.aksen }}
+                className="mb-6 self-start rounded-full bg-kuning px-4 py-1.5 text-xl font-semibold text-tinta"
                 initial={diam ? false : { x: -60, opacity: 0 }}
                 animate={{ x: 0, opacity: 1 }}
                 transition={{ type: "spring", stiffness: 220, damping: 20 }}
@@ -163,12 +169,13 @@ export function PutarWrapped({ tahun, nama, jawaban }: { tahun: number; nama: st
 
           {slide === TERAKHIR && (
             <div className="relative z-20 space-y-6">
+              <Botol label="Terkunci" className="mx-auto w-24 rotate-12" />
               <h1 className="text-5xl font-black leading-[1.05]">Itu tahun {tahun}. Sampai jumpa di {tahun + 1}</h1>
               <div className="flex flex-col gap-3">
-                <Link href={`/wrapped/${tahun}`} className="flex min-h-13 items-center justify-center rounded-lg px-6 text-lg font-semibold text-tinta focus-visible:outline-current" style={{ background: w.aksen }}>
+                <Link href={`/wrapped/${tahun}`} className="flex min-h-13 items-center justify-center rounded-full px-6 text-lg font-semibold bg-kuning text-tinta focus-visible:outline-current">
                   Bagikan kartunya
                 </Link>
-                <Link href="/kapsul/baru" className="flex min-h-13 items-center justify-center rounded-lg border-2 border-current px-6 text-lg font-semibold focus-visible:outline-current">
+                <Link href="/kapsul/baru" className="flex min-h-13 items-center justify-center rounded-full border-2 border-current px-6 text-lg font-semibold focus-visible:outline-current">
                   Tulis kapsul
                 </Link>
                 <button type="button" onClick={() => { setJeda(false); setSlide(0); }} className="min-h-11 underline underline-offset-4 focus-visible:outline-current">

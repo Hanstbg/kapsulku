@@ -32,9 +32,9 @@ export function tahunValid(teks: string) {
 }
 
 export const WARNA_KARTU = {
-  hijau: { nama: "Hijau", dasar: "#12634A", bintik: "#DDF3E6", teks: "#FFFFFF", aksen: "#FFC93C" },
-  biru: { nama: "Biru", dasar: "#234BA0", bintik: "#DCE6FF", teks: "#FFFFFF", aksen: "#FFC93C" },
-  jambu: { nama: "Jambu", dasar: "#F58FB0", bintik: "#FFF1F5", teks: "#3A0C1E", aksen: "#FFE08A" },
+  siang: { nama: "Siang", langit: "#BDE6F8", angka: "#0A2342", air: ["#4AA5E6", "#1668B8", "#07305F"] },
+  senja: { nama: "Senja", langit: "#FFB79C", angka: "#6B1638", air: ["#8D7BD0", "#4A4AA3", "#1F2459"] },
+  malam: { nama: "Malam", langit: "#0B2447", angka: "#FFD24A", air: ["#1F63AC", "#12468A", "#04142E"] },
 } as const;
 
 export type Warna = keyof typeof WARNA_KARTU;

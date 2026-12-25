@@ -1,18 +1,21 @@
 @import "tailwindcss";
 
 @theme {
-  --color-tinta: #10281f;
-  --color-hijau: #12634a;
-  --color-hijau-gelap: #0b4836;
-  --color-embun: #e3eee8;
-  --color-kuning: #ffc93c;
+  --color-tinta: #0a2342;
+  --color-biru: #0b5fb5;
+  --color-biru-gelap: #084886;
+  --color-dalam: #061f47;
+  --color-langit: #cbeafa;
+  --color-buih: #eff9fe;
+  --color-kuning: #ffd24a;
   --color-merah: #b3261e;
   --font-judul: "Anybody Variable", system-ui, sans-serif;
   --font-sans: "Instrument Sans Variable", system-ui, sans-serif;
 }
 
 @layer base {
-  body { @apply bg-embun text-tinta antialiased; }
+  html { background: var(--color-buih); }
+  body { @apply min-h-dvh overflow-x-clip text-tinta antialiased; background: linear-gradient(var(--color-langit), var(--color-buih) 26rem) no-repeat; }
   h1, h2 { font-family: var(--font-judul); font-stretch: 115%; text-wrap: balance; }
   button { cursor: pointer; }
   :focus-visible { outline: 3px solid var(--color-tinta); outline-offset: 3px; }
@@ -20,16 +23,32 @@
 
 @layer components {
   .tombol {
-    @apply inline-flex min-h-13 items-center justify-center gap-3 rounded-lg bg-hijau px-6 text-center text-lg font-semibold text-white hover:bg-hijau-gelap disabled:opacity-60;
+    @apply inline-flex min-h-13 items-center justify-center gap-3 rounded-full bg-biru px-6 text-center text-lg font-semibold text-white hover:bg-biru-gelap disabled:opacity-60;
   }
   .tombol-polos {
-    @apply inline-flex min-h-13 items-center justify-center rounded-lg border-2 border-hijau px-6 text-center text-lg font-semibold text-hijau hover:bg-white disabled:opacity-60;
+    @apply inline-flex min-h-13 items-center justify-center rounded-full border-2 border-biru px-6 text-center text-lg font-semibold text-biru hover:bg-white disabled:opacity-60;
+  }
+  .tombol-kuning {
+    @apply inline-flex min-h-13 items-center justify-center rounded-full bg-kuning px-6 text-center text-lg font-semibold text-tinta hover:bg-white disabled:opacity-60;
   }
   .isian {
-    @apply w-full rounded-lg border-2 border-tinta/25 bg-white px-4 py-3 text-lg placeholder:text-tinta/55 focus:border-hijau focus:outline-none;
+    @apply w-full rounded-xl border-2 border-biru/35 bg-white px-4 py-3 text-lg placeholder:text-tinta/55 focus:border-biru focus:outline-none;
   }
   .judul { @apply text-3xl font-extrabold leading-tight; }
 }
 
 .isi-story { animation: isi-story linear forwards; transform-origin: left; }
 @keyframes isi-story { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
+/* Air dan botol bergerak pelan, dan diam kalau pengguna meminta gerak dikurangi. */
+.ombak { animation: ombak 14s linear infinite; }
+.ombak-lambat { animation: ombak 23s linear infinite reverse; }
+@keyframes ombak { to { transform: translateX(-25%); } }
+.mengapung { animation: mengapung 5s ease-in-out infinite alternate; transform-origin: 50% 70%; }
+@keyframes mengapung {
+  from { transform: translateY(-5px) rotate(-5deg); }
+  to { transform: translateY(6px) rotate(5deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ombak, .ombak-lambat, .mengapung { animation: none; }
+}

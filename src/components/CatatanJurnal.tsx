@@ -30,9 +30,9 @@ export function CatatanJurnal({ id, tanggal, mood, catatan, foto }: Props) {
         </div>
         {catatan && <p className="whitespace-pre-wrap text-lg leading-relaxed [overflow-wrap:anywhere]">{catatan}</p>}
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        {foto && <img src={foto} alt={`Foto ${hari}`} loading="lazy" className="max-h-[28rem] max-w-full rounded-lg" />}
+        {foto && <img src={foto} alt={`Foto ${hari}`} loading="lazy" className="max-h-[28rem] max-w-full rounded-2xl" />}
         {yakin && (
-          <form action={kirim} className="space-y-3 rounded-lg border-2 border-merah p-4">
+          <form action={kirim} className="space-y-3 rounded-2xl border-2 border-merah p-4">
             <input type="hidden" name="id" value={id} />
             <p className="font-medium">Hapus catatan ini? {foto ? "Fotonya ikut hilang permanen." : "Isinya hilang permanen."}</p>
             <Galat teks={hasil.galat} />

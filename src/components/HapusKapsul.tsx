@@ -16,7 +16,7 @@ export function HapusKapsul({ id, terkunci }: { id: string; terkunci: boolean })
     );
 
   return (
-    <form action={kirim} className="space-y-4 rounded-lg border-2 border-merah p-5 text-center">
+    <form action={kirim} className="space-y-4 rounded-2xl border-2 border-merah p-5 text-center">
       <input type="hidden" name="id" value={id} />
       <p className="font-medium">
         {terkunci ? "Hapus kapsul ini tanpa pernah membacanya? " : "Hapus kapsul ini? "}Isinya hilang permanen.

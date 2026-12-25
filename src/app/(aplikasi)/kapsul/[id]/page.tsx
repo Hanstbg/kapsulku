@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { HapusKapsul } from "@/components/HapusKapsul";
 import { IsiKapsul } from "@/components/IsiKapsul";
-import { Kaleng } from "@/components/Kaleng";
+import { Perairan } from "@/components/Perairan";
 import { HitungMundur, Tanggal } from "@/components/Waktu";
 import { wajibLogin } from "@/lib/supabase/server";
 import { warnaDariId } from "@/lib/warna";
@@ -45,7 +45,7 @@ export default async function HalamanKapsul({ params, searchParams }: {
         <IsiKapsul pesan={isi?.message} suara={suara} suaraGagal={suaraGagal} warna={warna} />
       ) : (
         <div className="space-y-6 text-center">
-          <Kaleng warna={warna} label="Terkunci" baruDikunci={baru} className="mx-auto w-60" />
+          <Perairan tenggelam warna={warna} label="Terkunci" baru={baru} />
           <p className="text-lg font-semibold">
             {baru ? "Kapsulmu terkunci sampai " : "Terkunci sampai "}<Tanggal iso={kapsul.open_at} jam />
           </p>
