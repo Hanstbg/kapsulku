@@ -6,7 +6,7 @@ export default function Galat() {
       <h1 className="judul">Data belum bisa dimuat</h1>
       <p>
         Periksa koneksi internetmu, lalu muat ulang. Kalau aplikasi ini baru dipasang, pastikan
-        <code> supabase/001_tahap1.sql </code> sudah dijalankan di SQL Editor.
+        semua file SQL di folder <code>supabase</code> sudah dijalankan di SQL Editor.
       </p>
       <button className="tombol" onClick={() => window.location.reload()}>Muat ulang</button>
     </div>

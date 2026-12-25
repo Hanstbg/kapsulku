@@ -18,7 +18,7 @@ export default async function HalamanKapsul({ params, searchParams }: {
   const { id } = await params;
   if (!UUID.test(id)) notFound();
   const { data: kapsul, error } = await supabase
-    .from("capsules").select("id, title, open_at, created_at").eq("id", id).maybeSingle();
+    .from("capsules").select("id, title, open_at, created_at, audio_path").eq("id", id).maybeSingle();
   if (error) throw new Error("Gagal memuat kapsul");
   if (!kapsul) notFound();
 
@@ -26,6 +26,12 @@ export default async function HalamanKapsul({ params, searchParams }: {
   const { data: isi, error: galatIsi } = await supabase
     .from("capsule_contents").select("message").eq("capsule_id", id).maybeSingle();
   if (galatIsi) throw new Error("Gagal memuat isi kapsul");
+  // Storage memakai aturan yang sama: tautan hanya terbit setelah open_at.
+  const suara = kapsul.audio_path
+    ? (await supabase.storage.from("suara").createSignedUrl(kapsul.audio_path, 3600)).data?.signedUrl
+    : undefined;
+  const terbuka = !!isi || !!suara;
+  const suaraGagal = !!isi && !!kapsul.audio_path && !suara;
   const warna = warnaDariId(kapsul.id);
   const baru = (await searchParams).baru === "1";
 
@@ -35,8 +41,8 @@ export default async function HalamanKapsul({ params, searchParams }: {
         <h1 className="judul [overflow-wrap:anywhere]">{kapsul.title}</h1>
         <p className="mt-2 text-tinta/75">Ditulis <Tanggal iso={kapsul.created_at} /></p>
       </div>
-      {isi ? (
-        <IsiKapsul pesan={isi.message} warna={warna} />
+      {terbuka ? (
+        <IsiKapsul pesan={isi?.message} suara={suara} suaraGagal={suaraGagal} warna={warna} />
       ) : (
         <div className="space-y-6 text-center">
           <Kaleng warna={warna} label="Terkunci" baruDikunci={baru} className="mx-auto w-60" />
@@ -46,7 +52,7 @@ export default async function HalamanKapsul({ params, searchParams }: {
           <HitungMundur iso={kapsul.open_at} />
         </div>
       )}
-      <HapusKapsul id={kapsul.id} terkunci={!isi} />
+      <HapusKapsul id={kapsul.id} terkunci={!terbuka} />
     </div>
   );
 }

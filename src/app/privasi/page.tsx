@@ -9,15 +9,15 @@ const EMAIL = "tobingbrothers61@gmail.com";
 const BAGIAN = [
   {
     judul: "Data yang disimpan",
-    isi: "Nama, alamat email, dan foto profil dari akun Google-mu, jawaban Wrapped, serta judul, isi, dan tanggal buka kapsul. KapsulKu tidak pernah menerima kata sandi Google-mu.",
+    isi: "Nama, alamat email, dan foto profil dari akun Google-mu, jawaban Wrapped, catatan jurnal beserta mood dan fotonya, serta judul, isi, rekaman suara, dan tanggal buka kapsul. KapsulKu tidak pernah menerima kata sandi Google-mu.",
   },
   {
     judul: "Untuk apa data dipakai",
-    isi: "Hanya untuk login, membuat kartu, dan menyimpan kapsulmu. Data tidak dijual dan tidak dipakai untuk iklan.",
+    isi: "Hanya untuk login, membuat kartu dan grafik mood, serta menyimpan jurnal dan kapsulmu. Data tidak dijual dan tidak dipakai untuk iklan.",
   },
   {
     judul: "Siapa yang bisa melihat",
-    isi: "Pengguna lain tidak bisa melihat datamu. Isi kapsul belum dienkripsi khusus, jadi pengelola KapsulKu secara teknis bisa melihatnya. Jangan tulis kata sandi atau data rahasia.",
+    isi: "Pengguna lain tidak bisa melihat datamu. Jurnal dan isi kapsul belum dienkripsi khusus, jadi pengelola KapsulKu secara teknis bisa melihatnya. Jangan tulis kata sandi atau data rahasia.",
   },
   {
     judul: "Layanan yang dipakai",
@@ -40,7 +40,8 @@ export default function Privasi() {
       <section>
         <h2 className="mb-1 text-xl font-bold">Menghapus data</h2>
         <p>
-          Kapsul bisa kamu hapus sendiri kapan saja. Untuk menghapus akun beserta semua datanya, kirim email ke{" "}
+          Kapsul dan catatan jurnal bisa kamu hapus sendiri kapan saja. Untuk menghapus akun beserta semua datanya, buka
+          menu Akun. Kalau ada kendala, kirim email ke{" "}
           <a href={`mailto:${EMAIL}`} className="underline underline-offset-4 [overflow-wrap:anywhere]">{EMAIL}</a>.
         </p>
       </section>

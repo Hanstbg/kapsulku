@@ -2,7 +2,7 @@
 
 Rangkum tahunmu jadi satu kartu untuk story, lalu tulis pesan yang baru bisa dibuka di masa depan.
 
-Isi versi ini (Tahap 1): login Google, form Wrapped, kartu hasil 1080 x 1920, dan kapsul teks dengan tanggal buka.
+Isi versi ini: login Google, Wrapped (kartu dan animasi), kapsul teks dan suara dengan tanggal buka, jurnal foto dan mood, grafik mood, arsip per tahun, dan hapus akun.
 
 Teknologi: Next.js 16 (App Router), Supabase, Tailwind CSS 4, Framer Motion.
 
@@ -14,9 +14,9 @@ Teknologi: Next.js 16 (App Router), Supabase, Tailwind CSS 4, Framer Motion.
 ## 1. Siapkan database
 
 1. Buat project di https://supabase.com/dashboard, region Southeast Asia (Singapore).
-2. Buka SQL Editor, tempel seluruh isi `supabase/001_tahap1.sql`, lalu klik Run.
+2. Buka SQL Editor, jalankan `supabase/001_tahap1.sql`, lalu `supabase/002_jurnal_suara_arsip.sql`.
 
-Jalankan SQL ini sekali saja. Kalau muncul `relation "wrapped" already exists`, tabelnya sudah ada dan langkah ini selesai.
+File 001 cukup dijalankan sekali. Kalau muncul `relation "wrapped" already exists`, tabelnya sudah ada dan langkah ini selesai.
 
 ## 2. Aktifkan login Google
 
@@ -39,7 +39,8 @@ Selama status aplikasi di Google masih Testing, hanya email yang kamu daftarkan 
 ## 3. Jalankan di komputer
 
 1. Salin `.env.example` menjadi `.env.local`.
-2. Isi `NEXT_PUBLIC_SUPABASE_URL` dan `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` dari pengaturan project Supabase. Pakai Publishable key, bukan Secret key.
+2. Isi `NEXT_PUBLIC_SUPABASE_URL` dan `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` dari pengaturan project Supabase. 
+   Isi `SUPABASE_SECRET_KEY` dengan Secret key. Nilai ini rahasia: jangan beri awalan `NEXT_PUBLIC_`.
 3. Jalankan:
 
 ```bash
@@ -54,7 +55,7 @@ Untuk mencoba kapsul dengan cepat, pilih tanggal hari ini dan jam beberapa menit
 ## 4. Deploy ke Vercel
 
 1. Unggah folder ini ke repo GitHub, lalu import di https://vercel.com/new.
-2. Isi dua Environment Variables yang sama dengan `.env.local`, lalu Deploy.
+2. Isi tiga Environment Variables yang sama dengan `.env.local`, lalu Deploy.
 3. Di Supabase > Authentication > URL Configuration, ganti Site URL ke alamat Vercel dan tambahkan `https://ALAMAT-KAMU.vercel.app/**` ke Redirect URLs.
 
 ## Keamanan
@@ -62,7 +63,8 @@ Untuk mencoba kapsul dengan cepat, pilih tanggal hari ini dan jam beberapa menit
 - RLS aktif di semua tabel, dan pengguna hanya bisa mengakses datanya sendiri.
 - Isi kapsul ada di tabel terpisah. Database menolak membacanya sebelum `open_at`, termasuk untuk pemiliknya.
 - `open_at` tidak bisa diubah setelah kapsul dibuat.
-- Aplikasi ini tidak memakai Secret key sama sekali.
+- Rekaman suara mengikuti aturan yang sama lewat policy Storage. Foto dan rekaman ada di bucket privat.
+- Secret key hanya dipakai di server, untuk menghapus akun dan rekaman yang masih terkunci.
 - Pemilik project Supabase masih bisa membaca isi kapsul lewat dashboard, karena enkripsi belum ada.
 
 ## Sebelum menyimpan kapsul sungguhan
@@ -74,7 +76,7 @@ Project Supabase paket gratis dijeda kalau lama tidak dipakai, dan tidak punya b
 | Gejala | Penyebab |
 |---|---|
 | "Supabase belum tersambung" | `.env.local` belum diisi, atau `npm run dev` belum dijalankan ulang |
-| "Tabel database belum ada" atau "Data belum bisa dimuat" | SQL di langkah 1 belum dijalankan |
+| "Tabel database belum ada" atau "Data belum bisa dimuat" | Salah satu SQL di langkah 1 belum dijalankan |
 | `redirect_uri_mismatch` dari Google | Redirect URI di Google Cloud tidak sama persis dengan yang di Supabase |
 | `provider is not enabled` | Provider Google belum diaktifkan di Supabase |
 | Setelah login di Vercel kembali ke localhost | Site URL dan Redirect URLs belum diganti (langkah 4) |

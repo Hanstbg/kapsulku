@@ -4,8 +4,9 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 const MENU = [
-  { href: "/rak", label: "Rak kapsul", cocok: (p: string) => p === "/rak" || (p.startsWith("/kapsul/") && p !== "/kapsul/baru") },
-  { href: "/kapsul/baru", label: "Tulis kapsul", cocok: (p: string) => p === "/kapsul/baru" },
+  { href: "/rak", label: "Rak", cocok: (p: string) => p === "/rak" || (p.startsWith("/kapsul/") && p !== "/kapsul/baru") },
+  { href: "/jurnal", label: "Jurnal", cocok: (p: string) => p.startsWith("/jurnal") },
+  { href: "/kapsul/baru", label: "Kapsul baru", cocok: (p: string) => p === "/kapsul/baru" },
   { href: "/wrapped", label: "Wrapped", cocok: (p: string) => p.startsWith("/wrapped") },
 ];
 

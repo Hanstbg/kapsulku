@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useState } from "react";
+import { Perekam } from "@/components/Perekam";
 import { Galat, TombolKirim } from "@/components/Tombol";
 import { kunciKapsul } from "@/lib/aksi";
 
@@ -23,21 +24,25 @@ function tambahBulan(bulan: number) {
 }
 
 export function FormKapsul() {
-  const [hasil, kirim] = useActionState(kunciKapsul, {});
+  const [hasil, kirim, proses] = useActionState(kunciKapsul, {});
   const [judul, setJudul] = useState("");
   const [pesan, setPesan] = useState("");
   const [tanggal, setTanggal] = useState("");
   const [jam, setJam] = useState("00:00");
-  const [galatWaktu, setGalatWaktu] = useState("");
+  const [suara, setSuara] = useState<File | null>(null);
+  const [merekam, setMerekam] = useState(false);
+  const [galat, setGalat] = useState("");
 
   // Waktu dihitung di perangkat supaya mengikuti zona waktu pengguna.
   function kunci(form: FormData) {
+    if (merekam) return setGalat("Hentikan rekamannya dulu.");
+    if (!pesan.trim() && !suara) return setGalat("Tulis pesan atau rekam suara dulu.");
     const buka = new Date(`${tanggal}T${jam || "00:00"}`);
     if (Number.isNaN(buka.getTime()) || buka.getTime() <= Date.now()) {
-      setGalatWaktu("Pilih waktu buka yang belum lewat.");
-      return;
+      return setGalat("Pilih waktu buka yang belum lewat.");
     }
-    setGalatWaktu("");
+    setGalat("");
+    if (suara) form.set("suara", suara);
     form.set("buka", buka.toISOString());
     kirim(form);
   }
@@ -56,13 +61,18 @@ export function FormKapsul() {
       <div>
         <label htmlFor="pesan" className="mb-2 block text-lg font-semibold">Pesan</label>
         <textarea
-          id="pesan" name="pesan" required maxLength={10000} rows={9} value={pesan} onChange={(e) => setPesan(e.target.value)}
+          id="pesan" name="pesan" maxLength={10000} rows={8} value={pesan} onChange={(e) => setPesan(e.target.value)}
           placeholder="Hai, waktu kamu baca ini…" className="isian leading-relaxed" aria-describedby="ket-pesan"
         />
         <p id="ket-pesan" className="mt-1.5 text-[15px] text-tinta/75">
-          Jangan tulis kata sandi atau data rahasia. Pesan belum dienkripsi, jadi pengelola KapsulKu secara teknis bisa
+          Jangan simpan kata sandi atau data rahasia. Pesan dan rekaman belum dienkripsi, jadi pengelola KapsulKu secara teknis bisa
           melihatnya.
         </p>
+      </div>
+
+      <div>
+        <p className="mb-2 text-lg font-semibold">Suara <span className="font-normal text-tinta/75">(boleh kosong)</span></p>
+        <Perekam saatBerubah={setSuara} saatMerekam={setMerekam} />
       </div>
 
       <fieldset className="min-w-0">
@@ -89,9 +99,9 @@ export function FormKapsul() {
         </div>
       </fieldset>
 
-      <Galat teks={galatWaktu || hasil.galat} />
+      <Galat teks={galat || hasil.galat} />
       <div className="space-y-3">
-        <TombolKirim saatProses="Mengunci…" className="tombol w-full">Kunci kapsul</TombolKirim>
+        <TombolKirim proses={proses} saatProses="Mengunci…" className="tombol w-full">Kunci kapsul</TombolKirim>
         <p className="text-center text-[15px] text-tinta/75">
           Setelah dikunci, isi dan tanggalnya tidak bisa diubah. Kapsul hanya bisa dihapus.
         </p>

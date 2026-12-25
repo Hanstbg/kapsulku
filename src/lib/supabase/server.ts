@@ -29,6 +29,7 @@ export async function ambilSesi() {
   return {
     supabase,
     userId: data.claims.sub,
+    email: typeof data.claims.email === "string" ? data.claims.email : "",
     nama: typeof nama === "string" ? nama.split(" ")[0] : "",
   };
 }

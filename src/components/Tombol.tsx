@@ -2,10 +2,11 @@
 
 import { useFormStatus } from "react-dom";
 
-export function TombolKirim({ children, saatProses, className = "tombol" }: {
-  children: React.ReactNode; saatProses: string; className?: string;
+export function TombolKirim({ children, saatProses, className = "tombol", proses = false }: {
+  children: React.ReactNode; saatProses: string; className?: string; proses?: boolean;
 }) {
-  const { pending } = useFormStatus();
+  const status = useFormStatus();
+  const pending = status.pending || proses;
   return (
     <button type="submit" disabled={pending} className={className}>
       {pending ? saatProses : children}
