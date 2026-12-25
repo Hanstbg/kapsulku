@@ -20,6 +20,7 @@ export default async function HalamanKartu({ params }: { params: Promise<{ tahun
   return (
     <div className="space-y-6 pt-2">
       <h1 className="judul">Kartu {tahun} sudah jadi</h1>
+      <Link href={`/wrapped/${tahun}/putar`} className="tombol-polos w-full">Putar Wrapped</Link>
       <KartuHasil tahun={tahun} alt={alt} />
       <div className="space-y-3 border-t-2 border-tinta/15 pt-6">
         <p className="text-lg">Lanjut tulis pesan untuk dirimu di masa depan.</p>

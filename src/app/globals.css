@@ -30,3 +30,6 @@
   }
   .judul { @apply text-3xl font-extrabold leading-tight; }
 }
+
+.isi-story { animation: isi-story linear forwards; transform-origin: left; }
+@keyframes isi-story { from { transform: scaleX(0); } to { transform: scaleX(1); } }

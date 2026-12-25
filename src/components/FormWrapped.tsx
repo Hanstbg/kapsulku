@@ -12,6 +12,7 @@ export function FormWrapped({ tahun, awal, sudahAda }: { tahun: number; awal: Ja
   return (
     <form action={kirim} className="space-y-6">
       <input type="hidden" name="tahun" value={tahun} />
+      {!sudahAda && <input type="hidden" name="baru" value="1" />}
       {PERTANYAAN.map((p) => (
         <div key={p.kunci}>
           <div className="mb-2 flex items-baseline justify-between gap-3">

@@ -54,7 +54,7 @@ export async function simpanWrapped(_: Hasil, form: FormData): Promise<Hasil> {
     return { galat: pesanGalat(error.code, "Wrapped belum tersimpan. Periksa koneksi, lalu simpan lagi.") };
   }
   revalidatePath("/rak");
-  redirect(`/wrapped/${tahun}`);
+  redirect(form.get("baru") ? `/wrapped/${tahun}/putar` : `/wrapped/${tahun}`);
 }
 
 export async function kunciKapsul(_: Hasil, form: FormData): Promise<Hasil> {
